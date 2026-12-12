@@ -129,7 +129,9 @@ struct ReplicationStore: Sendable {
         guard change.revision > revision, let table = tables[change.row.table] else {
           throw ReplicationEngine.SyncError.invalidChange
         }
-        try Self.apply(change.row, to: table, in: db)
+        try $_isSynchronizingChanges.withValue(true) {
+          try Self.apply(change.row, to: table, in: db)
+        }
         revision = change.revision
       }
       try db.execute(

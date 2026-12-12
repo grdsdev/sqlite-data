@@ -3,6 +3,7 @@
   import ConcurrencyExtras
   import ConcurrencyExtrasTestSupport
   import CustomDump
+  import GRDB
   import InlineSnapshotTesting
   import OrderedCollections
   import SQLiteData
@@ -15,6 +16,23 @@
     @MainActor
     @Suite(.taskLocal($attachMetadatabase, false))
     final class AttachedMetadatabaseTests: BaseCloudKitTests, @unchecked Sendable {
+      @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+      @Test func reopensPersistedMetadata() async throws {
+        let list = RemindersList(id: 1, title: "Persisted")
+        try await userDatabase.userWrite { db in
+          try db.seed { list }
+        }
+        try await syncEngine.processPendingRecordZoneChanges(scope: .private)
+
+        let reopened = try DatabasePool(path: syncEngine.metadatabase.path)
+        let rows = try await reopened.read { db in
+          try SyncMetadata.all.fetchAll(db)
+        }
+        let metadata = try #require(rows.first)
+        #expect(metadata.id == list.syncMetadataID)
+        #expect(metadata.hasLastKnownServerRecord)
+      }
+
       @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
       @Test func basics() async throws {
         let remindersList = RemindersList(id: 1, title: "Personal")

@@ -2515,44 +2515,14 @@
           }
         }
 
-        for table in tables {
-          func open<T>(_: some SynchronizableTable<T>) throws {
-            let columnsWithUniqueConstraints = try PragmaIndexList<T>
-              .where { $0.isUnique && $0.origin.neq("pk") }
-              .select(\.name)
-              .fetchAll(db)
-            if !columnsWithUniqueConstraints.isEmpty {
-              throw SyncEngine.SchemaError(
-                reason: .uniquenessConstraint,
-                debugDescription: """
-                  Uniqueness constraints are not supported for synchronized tables.
-                  """
-              )
-            }
-          }
-          try open(table)
+        for table in tables where try hasNonPrimaryUniqueIndex(table.base.tableName, in: db) {
+          throw SyncEngine.SchemaError(
+            reason: .uniquenessConstraint,
+            debugDescription: "Uniqueness constraints are not supported for synchronized tables."
+          )
         }
       }
     }
-  }
-
-  package protocol SynchronizableTable<Base>: Hashable, Sendable {
-    associatedtype Base: PrimaryKeyedTable & _SendableMetatype
-    where
-      Base.PrimaryKey.QueryOutput: IdentifierStringConvertible,
-      Base.TableColumns.PrimaryColumn: WritableTableColumnExpression
-    var base: Base.Type { get }
-  }
-
-  package struct SynchronizedTable<
-    Base: PrimaryKeyedTable & _SendableMetatype
-  >: SynchronizableTable
-  where
-    Base.PrimaryKey.QueryOutput: IdentifierStringConvertible,
-    Base.TableColumns.PrimaryColumn: WritableTableColumnExpression
-  {
-    package init(for table: Base.Type = Base.self) {}
-    package var base: Base.Type { Base.self }
   }
 
   private struct HashableSynchronizedTable: Hashable {
@@ -2691,7 +2661,6 @@
     return query
   }
 
-  @TaskLocal package var _isSynchronizingChanges = false
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
   @TaskLocal package var _currentZoneID: CKRecordZone.ID?
   @available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)

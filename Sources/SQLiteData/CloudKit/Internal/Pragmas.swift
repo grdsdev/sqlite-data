@@ -52,20 +52,6 @@
   }
 
   @Table
-  struct PragmaIndexList<Base: Table> {
-    static var tableAlias: String? { "\(Base.tableName)Indices" }
-    static var tableFragment: QueryFragment {
-      "pragma_index_list(\(quote: Base.tableName, delimiter: .text))"
-    }
-
-    @Column("seq") let sequence: Int
-    let name: String
-    @Column("unique") let isUnique: Bool
-    let origin: String
-    @Column("partial") let isPartial: Bool
-  }
-
-  @Table
   package struct PragmaTableInfo<Base: Table> {
     package static var tableAlias: String? { "\(Base.tableName)TableInfo" }
     package static var schemaName: String? { Base.schemaName }

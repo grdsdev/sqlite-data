@@ -281,6 +281,9 @@ struct MyApp: App {
 > For more information on synchronizing the database to CloudKit and sharing records with iCloud
 > users, see [CloudKit Synchronization].
 
+For private, same-account sync through native Postgres tables, see the
+[Supabase sync example](Examples/SupabaseSync/README.md).
+
 This is all you need to know to get started with SQLiteData, but there's much more to learn. Read
 the [articles][articles] below to learn how to best utilize this library:
 

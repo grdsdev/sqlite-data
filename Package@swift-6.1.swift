@@ -17,6 +17,10 @@ let package = Package(
       targets: ["SQLiteData"]
     ),
     .library(
+      name: "SQLiteDataSupabase",
+      targets: ["SQLiteDataSupabase"]
+    ),
+    .library(
       name: "SQLiteDataTestSupport",
       targets: ["SQLiteDataTestSupport"]
     ),
@@ -100,6 +104,10 @@ let package = Package(
       ]
     ),
     .target(
+      name: "SQLiteDataSupabase",
+      dependencies: ["SQLiteData"]
+    ),
+    .target(
       name: "SQLiteDataTestSupport",
       dependencies: [
         "SQLiteData",
@@ -115,6 +123,7 @@ let package = Package(
       name: "SQLiteDataTests",
       dependencies: [
         "SQLiteData",
+        "SQLiteDataSupabase",
         "SQLiteDataTestSupport",
         "TestLocals",
         .product(name: "DependenciesTestSupport", package: "swift-dependencies"),

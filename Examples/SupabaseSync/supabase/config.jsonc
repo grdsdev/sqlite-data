@@ -1,0 +1,25 @@
+{
+  "project_id": "sqlitedata-sync-example",
+  "api": {
+    "enabled": true,
+    "port": 55321,
+    "schemas": ["public"]
+  },
+  "db": {
+    "port": 55322,
+    "shadow_port": 55320,
+    "major_version": 17,
+    "seed": { "enabled": false }
+  },
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": false },
+  "storage": { "enabled": false },
+  "realtime": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:55321",
+    "email": { "enable_confirmations": false }
+  }
+}
